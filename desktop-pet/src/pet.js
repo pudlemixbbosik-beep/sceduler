@@ -368,7 +368,8 @@ function cancelBed() {
 
 // Sleep mode: doze off for a moment, fade away, then the window hides until the dog is woken.
 function goToBed(line) {
-  if (walkToBed(() => goToBed(line), "방석으로 가서 잘래요~")) return
+  // Sleep mode (disappearing) happens right away; only short trips to a nearby cushion first.
+  if (BED.on && !S.perch && Math.abs(S.x - bedSpotX()) < 260 && walkToBed(() => goToBed(line))) return
   removeItem()
   doAction("sleep", { line, duration: 1e9 })
   bedTimer = setTimeout(() => {
