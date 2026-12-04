@@ -1167,6 +1167,11 @@ window.addEventListener("resize", () => {
 window.pet.onCommand(async ({ type, text }) => {
   if (S.drag) return
   if (type === "remind") return ringReminder(text)
+  if (type === "clinic-done") {
+    burstHearts()
+    gain("play")
+    return doAction("jump", { line: pick(["다 나았다!! 선생님 최고! 🎉", `${ownerLabel()}은 명의예요! 고마워요 💕`]) })
+  }
   if (type === "announce") doAction("jump", { line: text })
   else if (type === "treat") dropItem("bone")
   else if (type === "ball") dropItem("ball")
@@ -1180,6 +1185,7 @@ window.pet.onCommand(async ({ type, text }) => {
     if (t === "bed") return restOnBed(true)
     if (t === "yarn") return toggleYarn()
     if (t === "cat") return startCatVisit(true)
+    if (t === "clinic") return SPECIAL.clinic()
     if (t === "focus") return SPECIAL.focus()
     if (t === "down") return hopDown(true)
     if (SPECIAL[t]) SPECIAL[t]()
@@ -1454,6 +1460,7 @@ setInterval(() => {
 }, 7 * 60 * 1000)
 
 SPECIAL.yarn = () => toggleYarn()
+SPECIAL.clinic = () => window.pet.command("clinic")
 SPECIAL.focus = () => (FOCUS.phase ? stopFocus(true) : startFocus(25))
 
 // ---------- 냥이 친구: a cat who comes to visit now and then ----------
@@ -1484,7 +1491,9 @@ function setupCat(g) {
   g.phase = "enter"
   g.t = performance.now()
   g.scene = g.scene || pick(["greet", "chase", ...(BED.on ? ["nap"] : [])])
-  g.ctarget = null
+  // Head for a spot just beside the dog.
+  const side = fromLeft ? -1 : 1
+  g.ctarget = clamp(S.x + S.w / 2 + side * S.w * 0.95 - g.size / 2, 0, S.W - g.size)
   g.edge = null
 }
 
@@ -1536,9 +1545,7 @@ function catTarget(g, now, dt) {
   switch (g.phase) {
     case "enter": {
       // Walk up to the dog, stopping a little to its side.
-      const side = g.cx < dogCx ? -1 : 1
-      g.ctarget = clamp(dogCx + side * S.w * 0.95 - g.size / 2, 0, S.W - g.size)
-      if (Math.abs(catCx - dogCx) < S.w * 1.3 || arrived) {
+      if (arrived) {
         g.ctarget = null
         faceCat()
         g.cfacing = dogCx < catCx ? -1 : 1
@@ -2249,7 +2256,11 @@ function loop(now) {
         S.facing = dx < 0 ? -1 : 1
       }
     } else if (now > S.until) {
-      if (!(S.script && nextStep())) pickNext()
+      // During a game the dog waits for the game to move it; otherwise it picks something to do.
+      if (!(S.script && nextStep())) {
+        if (S.game) doAction("wag", { keepGame: true, duration: 1e9 })
+        else pickNext()
+      }
     }
     if (a === "chase") S.facing = Math.floor(now / 170) % 2 ? 1 : -1
   }

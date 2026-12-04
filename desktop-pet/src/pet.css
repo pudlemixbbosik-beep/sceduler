@@ -198,7 +198,7 @@ html, body {
   white-space: nowrap;
 }
 /* 냥이 친구 (cat friend) */
-.cat { width: var(--cs, 70px); height: var(--cs, 70px); }
+.cat { width: var(--cs, 70px); height: var(--cs, 70px); z-index: 3; }
 .cat-body {
   position: absolute; left: 0; bottom: 0; width: 100%; text-align: center;
   font-size: calc(var(--cs, 70px) * 0.9); line-height: 1;
