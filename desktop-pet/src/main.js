@@ -25,7 +25,7 @@ if (!SMOKE_DIR && !app.requestSingleInstanceLock()) {
 app.setAppUserModelId("com.ppo.desktoppet")
 
 const ASSETS = path.join(__dirname, "assets")
-const DEFAULTS = { name: "", ownerName: "", photo: null, size: "medium", sound: false, displayId: null, hidden: false, asleep: false, welcomed: false, care: true, reminders: [], weatherOn: true, city: "서울", perchOn: true, bedOn: true }
+const DEFAULTS = { name: "", ownerName: "", photo: null, size: "medium", sound: false, displayId: null, hidden: false, asleep: false, welcomed: false, care: true, reminders: [], weatherOn: true, city: "서울", perchOn: true, bedOn: true, catOn: true }
 
 let settings = { ...DEFAULTS }
 let petWin = null
@@ -81,6 +81,7 @@ function publicSettings() {
     weatherOn: settings.weatherOn !== false,
     perchOn: settings.perchOn !== false,
     bedOn: settings.bedOn !== false,
+    catOn: settings.catOn !== false,
     perchSupported: process.platform === "win32",
     city: settings.city || "서울",
     cities: Object.keys(CITIES),
@@ -339,6 +340,7 @@ function buildTrayMenu() {
         ["tag", "🏃 잡기 놀이"],
         ["drink", "💧 물 마시기"],
         ["doorbell", "📦 딩동! 택배"],
+        ["cat", "🐈 냥이 친구 부르기"],
         ["yarn", "🧶 털실 공 놀이 (켜기/끄기)"],
         ["focus", "🍅 집중 타이머 25분 (시작/멈춤)"],
         ["bed", "🛏️ 방석으로 가기"],
@@ -447,6 +449,7 @@ ipcMain.handle("update-settings", (_e, patch) => {
   if (typeof patch.weatherOn === "boolean") allowed.weatherOn = patch.weatherOn
   if (typeof patch.perchOn === "boolean") allowed.perchOn = patch.perchOn
   if (typeof patch.bedOn === "boolean") allowed.bedOn = patch.bedOn
+  if (typeof patch.catOn === "boolean") allowed.catOn = patch.catOn
   if (typeof patch.city === "string" && CITIES[patch.city]) allowed.city = patch.city
   update(allowed)
   if (typeof patch.autoStart === "boolean") setAutoStart(patch.autoStart)
@@ -765,6 +768,10 @@ async function runSmokeTest() {
     ["80-focus", "window.dispatchChat('1분 집중')", 4000],
     ["81-focus-end", "__focus.FOCUS.until = Date.now() - 1; __focus.focusTick()", 2600],
     ["82-focus-stop", "window.dispatchChat('집중 그만')", 700],
+    ["83-cat-enter", "S.perch = null; S.script = null; S.x = 700; doAction('idle'); __cat.startCatVisit(true, 'greet')", 4200],
+    ["84-cat-sit", "", 3500],
+    ["85-cat-chase", "endGame(); doAction('idle'); S.x = 300; __perch.onWindows([{ id: 'w9', left: 900, right: 1250, top: 600 }]); __cat.startCatVisit(true, 'chase')", 9000],
+    ["86-cat-nap", "endGame(); doAction('idle'); S.x = 200; __perch.onWindows([]); __cat.startCatVisit(true, 'nap')", 11000],
     ["64-levelup", "__mood.MOOD.bond = 28; __mood.MOOD.daily = { first: 1 }; __mood.gain('treat')", 2200],
   ]
   for (const [label, code, ms] of steps) {
